@@ -1,5 +1,6 @@
-from rest_framework import status, viewsets
-from rest_framework.decorators import action
+from django.db.models import Count
+from rest_framework import filters, status, viewsets
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from .models import Chamado
@@ -8,6 +9,9 @@ from .serializers import ChamadoSerializer
 
 class ChamadoViewSet(viewsets.ModelViewSet):
     serializer_class = ChamadoSerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["titulo", "descricao", "solicitante"]
+    ordering_fields = ["aberto_em", "prioridade", "status"]
 
     def get_queryset(self):
         qs = Chamado.objects.all()
@@ -37,3 +41,21 @@ class ChamadoViewSet(viewsets.ModelViewSet):
         chamado.status = "em_atendimento"
         chamado.save()
         return Response(self.get_serializer(chamado).data)
+
+
+@api_view(["GET"])
+def resumo(request):
+    """Rota auxiliar (function-based): totais de chamados por status e prioridade."""
+    por_status = dict(
+        Chamado.objects.values_list("status").annotate(t=Count("id")).order_by()
+    )
+    por_prioridade = dict(
+        Chamado.objects.values_list("prioridade").annotate(t=Count("id")).order_by()
+    )
+    return Response(
+        {
+            "total": Chamado.objects.count(),
+            "por_status": por_status,
+            "por_prioridade": por_prioridade,
+        }
+    )

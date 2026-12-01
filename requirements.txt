@@ -1,2 +1,2 @@
-django
-djangorestframework
+Django==6.1.3
+djangorestframework==3.18.3
