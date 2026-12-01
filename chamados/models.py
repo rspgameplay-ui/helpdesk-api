@@ -19,6 +19,7 @@ class Chamado(models.Model):
     descricao = models.TextField()
     prioridade = models.CharField(max_length=10, choices=PRIORIDADES, default="media")
     status = models.CharField(max_length=20, choices=STATUS, default="aberto")
+    tempo_estimado_horas = models.PositiveIntegerField(default=1)
     aberto_em = models.DateTimeField(auto_now_add=True)
     tecnico = models.CharField(max_length=100, blank=True, default="")
 

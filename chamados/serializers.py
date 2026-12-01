@@ -8,7 +8,7 @@ class ChamadoSerializer(serializers.ModelSerializer):
         model = Chamado
         fields = [
             "id", "solicitante", "titulo", "descricao",
-            "prioridade", "status", "aberto_em", "tecnico",
+            "prioridade", "status", "tempo_estimado_horas", "aberto_em", "tecnico",
         ]
         read_only_fields = ["id", "aberto_em", "tecnico"]
 
@@ -24,5 +24,12 @@ class ChamadoSerializer(serializers.ModelSerializer):
         if len(value.strip()) < 10:
             raise serializers.ValidationError(
                 "A descrição deve ter pelo menos 10 caracteres."
+            )
+        return value
+
+    def validate_tempo_estimado_horas(self, value):
+        if not 1 <= value <= 240:
+            raise serializers.ValidationError(
+                "O tempo estimado deve ficar entre 1 e 240 horas."
             )
         return value
