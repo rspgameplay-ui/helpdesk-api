@@ -3,6 +3,17 @@ from rest_framework import serializers
 from .models import Chamado
 
 
+class AssumirChamadoSerializer(serializers.Serializer):
+    tecnico = serializers.CharField(
+        max_length=100,
+        error_messages={
+            "required": "Este campo é obrigatório.",
+            "blank": "Este campo é obrigatório.",
+            "null": "Este campo é obrigatório.",
+        },
+    )
+
+
 class ChamadoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Chamado
