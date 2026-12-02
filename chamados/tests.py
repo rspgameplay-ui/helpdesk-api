@@ -98,6 +98,31 @@ class AssumirChamadoTests(APITestCase):
     def test_get_na_acao_retorna_405(self):
         self.assertEqual(self.client.get(self.url).status_code, 405)
 
+    def test_tecnico_invalido_retorna_400_sem_alterar_chamado(self):
+        for tecnico in (True, ["Rui"], {"nome": "Rui"}, "R" * 101):
+            with self.subTest(tecnico=tecnico):
+                r = self.client.post(self.url, {"tecnico": tecnico}, format="json")
+                self.assertEqual(r.status_code, 400)
+                self.assertIn("tecnico", r.json())
+                self.chamado.refresh_from_db()
+                self.assertEqual(self.chamado.status, "aberto")
+                self.assertEqual(self.chamado.tecnico, "")
+
+    def test_corpo_json_nao_objeto_retorna_400(self):
+        r = self.client.post(self.url, ["Rui"], format="json")
+        self.assertEqual(r.status_code, 400)
+        self.chamado.refresh_from_db()
+        self.assertEqual(self.chamado.status, "aberto")
+        self.assertEqual(self.chamado.tecnico, "")
+
+    def test_tecnico_com_100_caracteres_e_aceito(self):
+        tecnico = "R" * 100
+        r = self.client.post(self.url, {"tecnico": tecnico}, format="json")
+        self.assertEqual(r.status_code, 200)
+        self.chamado.refresh_from_db()
+        self.assertEqual(self.chamado.tecnico, tecnico)
+        self.assertEqual(self.chamado.status, "em_atendimento")
+
 
 class ResumoChamadosTests(APITestCase):
     url = "/api/chamados/resumo/"
