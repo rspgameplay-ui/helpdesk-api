@@ -53,3 +53,28 @@ class ChamadoTests(APITestCase):
     def test_assumir_sem_tecnico(self):
         c = Chamado.objects.create(**BASE)
         self.assertEqual(self.client.post(f"/api/chamados/{c.id}/assumir/").status_code, 400)
+
+    def test_tempo_estimado_fora_do_limite(self):
+        r = self.client.post("/api/chamados/", {**BASE, "tempo_estimado_horas": 500})
+        self.assertEqual(r.status_code, 400)
+
+    def test_put_incompleto_400_e_patch_parcial_200(self):
+        c = Chamado.objects.create(**BASE)
+        r = self.client.put(f"/api/chamados/{c.id}/", {"titulo": "Novo titulo"})
+        self.assertEqual(r.status_code, 400)  # PUT exige todos os campos obrigatorios
+        r = self.client.patch(f"/api/chamados/{c.id}/", {"titulo": "Novo titulo"})
+        self.assertEqual(r.status_code, 200)  # PATCH aceita so o que mudou
+
+    def test_assumir_id_inexistente_404(self):
+        r = self.client.post("/api/chamados/9999/assumir/", {"tecnico": "Rui"})
+        self.assertEqual(r.status_code, 404)
+
+    def test_busca(self):
+        Chamado.objects.create(**BASE)
+        Chamado.objects.create(**{**BASE, "titulo": "Teclado quebrado"})
+        r = self.client.get("/api/chamados/?search=teclado")
+        self.assertEqual(len(r.json()["results"]), 1)
+
+    def test_resumo_nao_aceita_post(self):
+        r = self.client.post("/api/chamados/resumo/")
+        self.assertEqual(r.status_code, 405)
