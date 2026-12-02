@@ -1,0 +1,454 @@
+{
+  "info": {
+    "name": "Help Desk - Grupo 38",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Listar filtrando prioridade",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?prioridade=alta",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?prioridade=alta"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Listar filtrando status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?status=aberto",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?status=aberto"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Buscar (?search=)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?search=internet",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?search=internet"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Ordenar (?ordering=)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?ordering=-aberto_em",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?ordering=-aberto_em"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Criar (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"solicitante\": \"Ana\",\n  \"titulo\": \"Sem internet\",\n  \"descricao\": \"A rede caiu no 3o andar\",\n  \"prioridade\": \"alta\",\n  \"status\": \"aberto\",\n  \"tempo_estimado_horas\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "Criar invalido (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"solicitante\": \"Ana\",\n  \"titulo\": \"abc\",\n  \"descricao\": \"curta\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Detalhar (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Detalhar inexistente (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/9999/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "9999"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "PUT (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"solicitante\": \"Ana\",\n  \"titulo\": \"Sem internet\",\n  \"descricao\": \"A rede caiu no 3o andar\",\n  \"prioridade\": \"critica\",\n  \"status\": \"aberto\",\n  \"tempo_estimado_horas\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "PATCH (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prioridade\": \"media\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Verbo nao permitido (405)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Assumir (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/assumir/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1",
+            "assumir"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tecnico\": \"Carlos\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Assumir sem tecnico (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/assumir/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1",
+            "assumir"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Assumir resolvido (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/2/assumir/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "2",
+            "assumir"
+          ]
+        },
+        "description": "Antes, marque o chamado 2 como resolvido com PATCH.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tecnico\": \"Carlos\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Resumo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/resumo/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "resumo"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Remover (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "1"
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}
