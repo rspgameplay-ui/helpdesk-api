@@ -4,7 +4,7 @@ from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
 
 from .models import Chamado
-from .serializers import ChamadoSerializer
+from .serializers import AssumirChamadoSerializer, ChamadoSerializer
 
 
 class ChamadoViewSet(viewsets.ModelViewSet):
@@ -26,18 +26,14 @@ class ChamadoViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def assumir(self, request, pk=None):
         chamado = self.get_object()
-        tecnico = (request.data.get("tecnico") or "").strip()
-        if not tecnico:
-            return Response(
-                {"tecnico": ["Este campo é obrigatório."]},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        entrada = AssumirChamadoSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
         if chamado.status == "resolvido":
             return Response(
                 {"detail": "Chamado já resolvido não pode ser assumido."},
                 status=status.HTTP_409_CONFLICT,
             )
-        chamado.tecnico = tecnico
+        chamado.tecnico = entrada.validated_data["tecnico"]
         chamado.status = "em_atendimento"
         chamado.save()
         return Response(self.get_serializer(chamado).data)
