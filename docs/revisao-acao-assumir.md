@@ -90,38 +90,3 @@ A leitura seguida de `save()` não garante exclusão mútua contra uma resoluç�
 simultânea. Autenticação/autorização de técnicos não foi adicionada: o projeto
 atual recebe o nome do técnico como texto. Esses pontos precisam de revisão
 antes de uso em produção; não fazem parte da implementação de usuários da Entrega 2.
-
-## Publicação do PR
-
-1. Aceitar o convite do repositório com a conta `ricardoshh`, caso ainda esteja pendente.
-2. Autenticar o GitHub CLI com essa conta: `gh auth login` e conferir `gh auth status`.
-3. Conferir autoria dos commits: `git log main..HEAD --format="%h %an <%ae> %s"`.
-   O e-mail precisa estar associado à conta para atribuição no GitHub.
-4. Rodar os testes e conferir os três commits com `git log --oneline main..HEAD`.
-5. Publicar somente a branch:
-
-   ```bash
-   git push -u origin feature/acao-assumir
-   ```
-
-6. Abrir PR com base `main` e comparação `feature/acao-assumir`. Vincular o número
-   real da issue de Ricardo; não inventar um número. Solicitar revisão ao Renan.
-   Não fazer merge nem push direto em `main`.
-
-### Texto sugerido para o PR
-
-**Título:** Revisa ação assumir e rota resumo com testes de regressão
-
-**O que mudou:**
-- Cobertura dos contratos 200/400/404/405/409 de assumir e persistência no banco.
-- Validação da entrada de assumir com serializer, evitando exceções em dados
-  inválidos e limitando o técnico a 100 caracteres.
-- Testes de resumo vazio, agrupamentos completos, ausência de paginação e
-  atualização após assumir.
-- Roteiro da revisão em `docs/revisao-acao-assumir.md`.
-
-**Verificação:** `python manage.py test` — 20 testes passaram;
-`python manage.py makemigrations --check --dry-run` — sem alterações.
-
-Preencher a issue relacionada no template do PR e marcar o checklist somente
-após conferir cada item, principalmente a capacidade de explicar o código.
