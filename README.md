@@ -74,5 +74,8 @@ Se o chamado estiver resolvido → 409 `{"detail":"Chamado já resolvido não po
 {"total":1,"por_status":{"em_atendimento":1},"por_prioridade":{"media":1}}
 ```
 
+## Exemplos reais de requisições
+Respostas capturadas com a API rodando (criar, filtrar, assumir, erro 400 e resumo): veja [docs/exemplos-requisicoes.md](docs/exemplos-requisicoes.md). A coleção Postman está em [docs/helpdesk.postman_collection.json](docs/helpdesk.postman_collection.json).
+
 ## Prévia da Entrega 2
 `Usuario`, `Tecnico`, `Setor`, `Comentario`.
