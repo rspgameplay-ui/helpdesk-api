@@ -1,3 +1,4 @@
+
 from rest_framework.test import APITestCase
 
 from .models import Chamado
@@ -53,3 +54,34 @@ class ChamadoTests(APITestCase):
     def test_assumir_sem_tecnico(self):
         c = Chamado.objects.create(**BASE)
         self.assertEqual(self.client.post(f"/api/chamados/{c.id}/assumir/").status_code, 400)
+
+    def test_representacao_do_chamado(self):
+        chamado = Chamado.objects.create(**BASE)
+        self.assertEqual(str(chamado), f"#{chamado.pk} Sem internet")
+
+    def test_ordenacao_do_model(self):
+        self.assertEqual(Chamado._meta.ordering, ["-aberto_em"])
+
+    def test_metadados_dos_campos(self):
+        campos = {
+            "solicitante": "Solicitante",
+            "titulo": "Título",
+            "descricao": "Descrição",
+            "prioridade": "Prioridade",
+            "status": "Status",
+            "tempo_estimado_horas": "Tempo estimado (horas)",
+            "aberto_em": "Aberto em",
+            "tecnico": "Técnico responsável",
+        }
+
+        for nome, esperado in campos.items():
+            campo = Chamado._meta.get_field(nome)
+            self.assertEqual(campo.verbose_name, esperado)
+            self.assertTrue(campo.help_text)
+
+    def test_opcoes_de_prioridade_e_status(self):
+        prioridade = Chamado._meta.get_field("prioridade")
+        status = Chamado._meta.get_field("status")
+
+        self.assertEqual(prioridade.choices, Chamado.PRIORIDADES)
+        self.assertEqual(status.choices, Chamado.STATUS)
