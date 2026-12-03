@@ -78,3 +78,42 @@ class ChamadoTests(APITestCase):
     def test_resumo_nao_aceita_post(self):
         r = self.client.post("/api/chamados/resumo/")
         self.assertEqual(r.status_code, 405)
+
+
+
+    def test_titulo_limites(self):
+        self.assertEqual(self.client.post("/api/chamados/", {**BASE, "titulo": "a" * 5}).status_code, 201)
+        self.assertEqual(self.client.post("/api/chamados/", {**BASE, "titulo": "a" * 100}).status_code, 201)
+        self.assertEqual(self.client.post("/api/chamados/", {**BASE, "titulo": "a" * 101}).status_code, 400)
+
+    def test_titulo_com_espacos_nas_pontas(self):
+        r = self.client.post("/api/chamados/", {**BASE, "titulo": "  abc  "})
+        self.assertEqual(r.status_code, 400)  # strip() deixa so 3 caracteres
+
+    def test_descricao_limite(self):
+        self.assertEqual(self.client.post("/api/chamados/", {**BASE, "descricao": "a" * 9}).status_code, 400)
+        self.assertEqual(self.client.post("/api/chamados/", {**BASE, "descricao": "a" * 10}).status_code, 201)
+
+    def test_tempo_estimado_limites(self):
+        for valor, esperado in [(0, 400), (1, 201), (240, 201), (241, 400)]:
+            r = self.client.post("/api/chamados/", {**BASE, "tempo_estimado_horas": valor})
+            self.assertEqual(r.status_code, esperado)
+
+    def test_filtro_combinado(self):
+        Chamado.objects.create(**BASE, prioridade="alta", status="aberto")
+        Chamado.objects.create(**BASE, prioridade="alta", status="resolvido")
+        Chamado.objects.create(**BASE, prioridade="baixa", status="aberto")
+        r = self.client.get("/api/chamados/?prioridade=alta&status=aberto")
+        self.assertEqual(len(r.json()["results"]), 1)
+
+    def test_filtro_valor_inexistente_retorna_lista_vazia(self):
+        Chamado.objects.create(**BASE)
+        r = self.client.get("/api/chamados/?prioridade=urgentissima")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["results"], [])
+
+    def test_ordenacao_por_status(self):
+        Chamado.objects.create(**BASE, status="resolvido")
+        Chamado.objects.create(**BASE, status="aberto")
+        r = self.client.get("/api/chamados/?ordering=status")
+        self.assertEqual(r.json()["results"][0]["status"], "aberto")
