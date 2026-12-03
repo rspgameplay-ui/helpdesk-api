@@ -7,6 +7,7 @@ API REST em Django + Django REST Framework — Projeto Final BackEnd, Entrega 1.
 - Daniel Lindoso Penha — `daniellp-18`
 - Aecio Gabriel Araujo de Abreu Viana — `aecioViana`
 - Ricardo — `ricardoshh`
+- André Victor Meneses Sousa — `menesesandre`
 
 ## Problema
 A equipe de TI de uma empresa atende chamados abertos pelos funcionários. A API permite abrir, consultar, atualizar e remover chamados, filtrar por prioridade e status, e registrar que um técnico assumiu o atendimento. Chamados já resolvidos não podem ser assumidos novamente.
