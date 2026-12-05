@@ -77,5 +77,30 @@ Se o chamado estiver resolvido → 409 `{"detail":"Chamado já resolvido não po
 ## Exemplos reais de requisições
 Respostas capturadas com a API rodando (criar, filtrar, assumir, erro 400 e resumo): veja [docs/exemplos-requisicoes.md](docs/exemplos-requisicoes.md). A coleção Postman está em [docs/helpdesk.postman_collection.json](docs/helpdesk.postman_collection.json).
 
+## Prints e coleção de testes
+
+Coleção do Postman: [`docs/helpdesk.postman_collection.json`](docs/helpdesk.postman_collection.json). Importe só o arquivo no Postman e rode com o servidor ligado (`python manage.py runserver`).
+
+| Requisição | Status | Print |
+|---|---|---|
+| Listar | 200 | ![Listar](docs/prints/01-listar-200.png) |
+| Filtro por prioridade | 200 | ![Filtro prioridade](docs/prints/02-filtro-prioridade-200.png) |
+| Filtro por status | 200 | ![Filtro status](docs/prints/03-filtro-status-200.png) |
+| Busca (`?search=`) | 200 | ![Busca](docs/prints/04-busca-200.png) |
+| Ordenação (`?ordering=`) | 200 | ![Ordenação](docs/prints/05-ordenacao-200.png) |
+| Criar | 201 | ![Criar](docs/prints/06-criar-201.png) |
+| Criar com dados inválidos | 400 | ![Criar inválido](docs/prints/07-criar-invalido-400.png) |
+| Detalhar | 200 | ![Detalhar](docs/prints/08-detalhar-200.png) |
+| Detalhar id inexistente | 404 | ![Detalhar inexistente](docs/prints/09-detalhar-inexistente-404.png) |
+| PUT | 200 | ![PUT](docs/prints/10-put-200.png) |
+| PATCH | 200 | ![PATCH](docs/prints/11-patch-200.png) |
+| Verbo não permitido | 405 | ![Verbo não permitido](docs/prints/12-verbo-nao-permitido-405.png) |
+| Assumir | 200 | ![Assumir](docs/prints/13-assumir-200.png) |
+| Assumir sem técnico | 400 | ![Assumir sem técnico](docs/prints/14-assumir-sem-tecnico-400.png) |
+| Assumir chamado resolvido | 409 | ![Assumir resolvido](docs/prints/15-assumir-resolvido-409.png) |
+| Resumo | 200 | ![Resumo](docs/prints/16-resumo-200.png) |
+| Remover | 204 | ![Remover](docs/prints/17-remover-204.png) |
+
+
 ## Prévia da Entrega 2
 `Usuario`, `Tecnico`, `Setor`, `Comentario`.
