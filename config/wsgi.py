@@ -14,3 +14,9 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 
 application = get_wsgi_application()
+
+# Demo na Vercel: disco temporario, entao cria as tabelas a cada cold start.
+if os.environ.get('VERCEL'):
+    from django.core.management import call_command
+
+    call_command('migrate', interactive=False, verbosity=0)
