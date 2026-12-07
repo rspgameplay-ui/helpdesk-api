@@ -132,3 +132,14 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10,
 }
+
+
+# --- Deploy na Vercel (demo): ativado so quando a variavel VERCEL existe ---
+import os
+
+if os.environ.get("VERCEL"):
+    DEBUG = False
+    ALLOWED_HOSTS = [".vercel.app"]
+    SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", SECRET_KEY)
+    # Disco somente leitura: o SQLite fica em /tmp (dados temporarios).
+    DATABASES["default"]["NAME"] = "/tmp/db.sqlite3"
