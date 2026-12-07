@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Desk · Painel de chamados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --surface-2:#f8fafc; --border:#e3e8f0; --text:#0f172a; --muted:#64748b;
+  --primary:#2563eb; --primary-600:#1d4ed8; --primary-50:#eff4ff; --danger:#dc2626; --danger-50:#fef2f2;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.05); --radius:14px;
+  --b-baixa-bg:#ecfdf5; --b-baixa:#047857; --b-media-bg:#eff6ff; --b-media:#1d4ed8;
+  --b-alta-bg:#fff7ed; --b-alta:#c2410c; --b-critica-bg:#fef2f2; --b-critica:#b91c1c;
+  --s-aberto-bg:#fffbeb; --s-aberto:#b45309; --s-em_atendimento-bg:#eff6ff; --s-em_atendimento:#1d4ed8;
+  --s-resolvido-bg:#ecfdf5; --s-resolvido:#047857;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1120; --surface:#111a2e; --surface-2:#0e1627; --border:#223049; --text:#e6edf8; --muted:#8fa0bb;
+    --primary:#4f8cff; --primary-600:#3b78ee; --primary-50:#14223f; --danger:#f87171; --danger-50:#2a1416;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.25);
+    --b-baixa-bg:#0f2a21; --b-baixa:#5eead4; --b-media-bg:#14223f; --b-media:#8db4ff;
+    --b-alta-bg:#33200f; --b-alta:#fdba74; --b-critica-bg:#3a1517; --b-critica:#fca5a5;
+    --s-aberto-bg:#332a0e; --s-aberto:#fcd34d; --s-em_atendimento-bg:#14223f; --s-em_atendimento:#8db4ff;
+    --s-resolvido-bg:#0f2a21; --s-resolvido:#6ee7b7;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+header.top{background:var(--surface);border-bottom:1px solid var(--border)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--primary);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px}
+.brand h1{font-size:18px;line-height:1.2;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+main{padding:24px 0 56px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--border);background:var(--surface);
+  border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px;transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--surface-2);border-color:#c5cfdf}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 40%,transparent);outline-offset:1px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-600);border-color:var(--primary-600)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);text-align:left;cursor:pointer;transition:border-color .15s}
+.stat:hover{border-color:var(--primary)}
+.stat[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-50)}
+.stat .label{color:var(--muted);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.stat .value{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:4px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-bottom:1px solid var(--border)}
+.field-search{position:relative;flex:1 1 260px}
+.field-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+input[type=search],input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:14px}
+.field-search input{padding-left:36px}
+select{width:auto;min-width:150px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:11px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);font-weight:700}
+td{padding:13px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+.title{font-weight:650}
+.sub{color:var(--muted);font-size:13px}
+.id{color:var(--muted);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-baixa{background:var(--b-baixa-bg);color:var(--b-baixa)} .b-media{background:var(--b-media-bg);color:var(--b-media)}
+.b-alta{background:var(--b-alta-bg);color:var(--b-alta)} .b-critica{background:var(--b-critica-bg);color:var(--b-critica)}
+.s-aberto{background:var(--s-aberto-bg);color:var(--s-aberto)} .s-em_atendimento{background:var(--s-em_atendimento-bg);color:var(--s-em_atendimento)}
+.s-resolvido{background:var(--s-resolvido-bg);color:var(--s-resolvido)}
+.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:nowrap}
+td.nowrap{white-space:nowrap}
+.empty,.loading{padding:56px 20px;text-align:center;color:var(--muted)}
+.empty h3{margin:10px 0 4px;color:var(--text);font-size:16px}
+.skeleton{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--surface-2),var(--border),var(--surface-2));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+.pager .group{display:flex;gap:8px}
+dialog{border:1px solid var(--border);border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--surface);color:var(--text);box-shadow:0 24px 64px rgba(2,6,23,.35)}
+dialog::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.dlg-h h2{margin:0;font-size:17px}
+.dlg-b{padding:20px 22px;display:grid;gap:14px}
+.dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);background:var(--surface-2);border-radius:0 0 16px 16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}
+label .opt{color:var(--muted);font-weight:500}
+.err{color:var(--danger);font-size:12.5px;margin-top:4px;min-height:0}
+input.invalid,textarea.invalid,select.invalid{border-color:var(--danger)}
+textarea{resize:vertical;min-height:92px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:4px}
+.form-error{background:var(--danger-50);color:var(--danger);border-radius:10px;padding:10px 12px;font-size:14px}
+#toasts{position:fixed;right:16px;bottom:16px;display:grid;gap:10px;z-index:99}
+.toast{background:var(--text);color:var(--bg);padding:11px 16px;border-radius:11px;font-weight:600;font-size:14px;box-shadow:var(--shadow);animation:up .2s ease}
+.toast.err{background:var(--danger);color:#fff}
+@keyframes up{from{transform:translateY(8px);opacity:0}}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 0 28px}
+footer a{color:var(--primary);text-decoration:none;font-weight:600}
+.banner{background:var(--primary-50);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);color:var(--text);border-radius:12px;padding:10px 14px;margin-bottom:18px;font-size:13.5px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:860px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{padding:14px;border-bottom:1px solid var(--border)}
+  tbody tr:last-child{border-bottom:0}
+  td{border:0;padding:3px 0}
+  td[data-label]::before{content:attr(data-label);display:inline-block;min-width:92px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  td[data-label="Chamado"]::before{display:none}
+  .actions{justify-content:flex-start;margin-top:8px;flex-wrap:wrap}
+  td.nowrap{white-space:normal}
+  .row2{grid-template-columns:1fr}
+  .top .btn span.t{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div><h1>Help Desk</h1><p>Painel de chamados de suporte técnico</p></div>
+    </div>
+    <button class="btn primary" id="btn-new" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="t">Novo chamado</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="banner" hidden>Ambiente de demonstração: os dados são temporários e podem ser reiniciados a qualquer momento.</div>
+
+  <section class="stats" aria-label="Resumo dos chamados">
+    <button class="stat" type="button" data-filter="" aria-pressed="true"><div class="label"><span class="dot" style="background:var(--primary)"></span>Total</div><div class="value" id="st-total">–</div></button>
+    <button class="stat" type="button" data-filter="aberto" aria-pressed="false"><div class="label"><span class="dot" style="background:var(--s-aberto)"></span>Abertos</div><div class="value" id="st-aberto">–</div></button>
+    <button class="stat" type="button" data-filter="em_atendimento" aria-pressed="false"><div class="label"><span class="dot" style="background:var(--s-em_atendimento)"></span>Em atendimento</div><div class="value" id="st-em_atendimento">–</div></button>
+    <button class="stat" type="button" data-filter="resolvido" aria-pressed="false"><div class="label"><span class="dot" style="background:var(--s-resolvido)"></span>Resolvidos</div><div class="value" id="st-resolvido">–</div></button>
+  </section>
+
+  <section class="card" aria-label="Lista de chamados">
+    <div class="toolbar">
+      <div class="field-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr" for="f-search">Buscar</label>
+        <input id="f-search" type="search" placeholder="Buscar por título, descrição ou solicitante" autocomplete="off">
+      </div>
+      <div><label class="sr" for="f-prioridade">Prioridade</label>
+        <select id="f-prioridade"><option value="">Todas as prioridades</option><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select></div>
+      <div><label class="sr" for="f-ordering">Ordenar</label>
+        <select id="f-ordering"><option value="-aberto_em">Mais recentes</option><option value="aberto_em">Mais antigos</option><option value="status">Por status</option></select></div>
+      <button class="btn ghost" type="button" id="btn-clear">Limpar filtros</button>
+    </div>
+    <div id="list-area"></div>
+    <div class="pager" id="pager" hidden>
+      <span id="pager-info"></span>
+      <div class="group">
+        <button class="btn sm" type="button" id="prev">← Anterior</button>
+        <button class="btn sm" type="button" id="next">Próxima →</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Grupo 38 · Projeto Final BackEnd · <a href="/api/chamados/?format=json" target="_blank" rel="noopener">API</a> ·
+  <a href="/api/chamados/resumo/" target="_blank" rel="noopener">Resumo</a> · <a href="/admin/">Admin</a>
+</footer>
+
+<dialog id="dlg-form" aria-labelledby="dlg-form-title">
+  <form id="form" novalidate>
+    <div class="dlg-h"><h2 id="dlg-form-title">Novo chamado</h2><button class="btn ghost sm" type="button" data-close aria-label="Fechar">✕</button></div>
+    <div class="dlg-b">
+      <div id="form-error" class="form-error" hidden></div>
+      <div class="row2">
+        <div><label for="solicitante">Solicitante</label><input id="solicitante" name="solicitante" type="text" maxlength="100" required><div class="err" data-err="solicitante"></div></div>
+        <div><label for="tempo_estimado_horas">Tempo estimado (horas)</label><input id="tempo_estimado_horas" name="tempo_estimado_horas" type="number" min="1" max="240" value="1" required><div class="err" data-err="tempo_estimado_horas"></div></div>
+      </div>
+      <div><label for="titulo">Título</label><input id="titulo" name="titulo" type="text" maxlength="100" required><div class="hint">Entre 5 e 100 caracteres.</div><div class="err" data-err="titulo"></div></div>
+      <div><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" required></textarea><div class="hint">Mínimo de 10 caracteres.</div><div class="err" data-err="descricao"></div></div>
+      <div class="row2">
+        <div><label for="prioridade">Prioridade</label><select id="prioridade" name="prioridade"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select><div class="err" data-err="prioridade"></div></div>
+        <div><label for="status">Status</label><select id="status" name="status"><option value="aberto" selected>Aberto</option><option value="em_atendimento">Em atendimento</option><option value="resolvido">Resolvido</option></select><div class="err" data-err="status"></div></div>
+      </div>
+    </div>
+    <div class="dlg-f"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" id="btn-save">Salvar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-assumir" aria-labelledby="dlg-assumir-title">
+  <form id="form-assumir" novalidate>
+    <div class="dlg-h"><h2 id="dlg-assumir-title">Assumir chamado</h2><button class="btn ghost sm" type="button" data-close aria-label="Fechar">✕</button></div>
+    <div class="dlg-b">
+      <p class="sub" id="assumir-info" style="margin:0"></p>
+      <div><label for="tecnico">Técnico responsável</label><input id="tecnico" type="text" maxlength="100" placeholder="Nome do técnico" required><div class="err" id="err-tecnico"></div></div>
+    </div>
+    <div class="dlg-f"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Assumir</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-delete" aria-labelledby="dlg-delete-title">
+  <div class="dlg-h"><h2 id="dlg-delete-title">Remover chamado</h2><button class="btn ghost sm" type="button" data-close aria-label="Fechar">✕</button></div>
+  <div class="dlg-b"><p style="margin:0" id="delete-info"></p><p class="sub" style="margin:0">Esta ação não pode ser desfeita.</p></div>
+  <div class="dlg-f"><button class="btn" type="button" data-close>Cancelar</button><button class="btn danger" type="button" id="btn-confirm-delete">Remover</button></div>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var API = '/api/chamados/';
+  var LABEL_P = {baixa:'Baixa', media:'Média', alta:'Alta', critica:'Crítica'};
+  var LABEL_S = {aberto:'Aberto', em_atendimento:'Em atendimento', resolvido:'Resolvido'};
+  var state = {page:1, search:'', status:'', prioridade:'', ordering:'-aberto_em'};
+  var editingId = null, assumingId = null, deletingId = null, lastData = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({'Accept':'application/json'}, opts.headers || {});
+    if (opts.body) opts.headers['Content-Type'] = 'application/json';
+    return fetch(path, opts).then(function(r){
+      if (r.status === 204) return null;
+      return r.json().catch(function(){ return null; }).then(function(data){
+        if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; e.data = data; throw e; }
+        return data;
+      });
+    });
+  }
+
+  function toast(msg, isErr){
+    var t = document.createElement('div');
+    t.className = 'toast' + (isErr ? ' err' : '');
+    t.textContent = msg;
+    $('toasts').appendChild(t);
+    setTimeout(function(){ t.remove(); }, 3600);
+  }
+
+  function fmtDate(iso){
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+
+  /* ---------- carregar dados ---------- */
+  function query(){
+    var p = new URLSearchParams();
+    p.set('page', state.page);
+    if (state.search) p.set('search', state.search);
+    if (state.status) p.set('status', state.status);
+    if (state.prioridade) p.set('prioridade', state.prioridade);
+    p.set('ordering', state.ordering);
+    return p.toString();
+  }
+
+  function loadingView(){
+    var rows = '';
+    for (var i = 0; i < 5; i++) rows += '<div style="padding:16px 14px;border-bottom:1px solid var(--border)"><div class="skeleton" style="width:' + (40 + i * 8) + '%"></div></div>';
+    $('list-area').innerHTML = rows;
+  }
+
+  function load(showSkeleton){
+    if (showSkeleton) loadingView();
+    return Promise.all([api(API + '?' + query()), api(API + 'resumo/')]).then(function(res){
+      lastData = res[0];
+      renderStats(res[1]);
+      renderList(res[0]);
+    }).catch(function(e){
+      if (e.status === 404 && state.page > 1) { state.page = 1; return load(); }
+      $('list-area').innerHTML = '<div class="empty"><h3>Não foi possível carregar os chamados</h3><p>Verifique sua conexão e tente novamente.</p><button class="btn" id="retry" type="button">Tentar de novo</button></div>';
+      $('pager').hidden = true;
+      var r = $('retry'); if (r) r.onclick = function(){ load(true); };
+    });
+  }
+
+  function renderStats(r){
+    var s = r.por_status || {};
+    $('st-total').textContent = r.total || 0;
+    $('st-aberto').textContent = s.aberto || 0;
+    $('st-em_atendimento').textContent = s.em_atendimento || 0;
+    $('st-resolvido').textContent = s.resolvido || 0;
+    document.querySelectorAll('.stat').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.dataset.filter === state.status));
+    });
+  }
+
+  function renderList(data){
+    var items = data.results || [];
+    if (!items.length){
+      var filtered = state.search || state.status || state.prioridade;
+      $('list-area').innerHTML = '<div class="empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><h3>' +
+        (filtered ? 'Nenhum chamado encontrado' : 'Nenhum chamado ainda') + '</h3><p>' +
+        (filtered ? 'Tente mudar a busca ou limpar os filtros.' : 'Clique em “Novo chamado” para registrar o primeiro.') + '</p></div>';
+      $('pager').hidden = true;
+      return;
+    }
+    var html = '<table><thead><tr><th>#</th><th>Chamado</th><th>Prioridade</th><th>Status</th><th>Técnico</th><th>Aberto em</th><th><span class="sr">Ações</span></th></tr></thead><tbody>';
+    items.forEach(function(c){
+      html += '<tr data-id="' + c.id + '">' +
+        '<td class="id" data-label="Nº">#' + c.id + '</td>' +
+        '<td data-label="Chamado"><div class="title">' + esc(c.titulo) + '</div><div class="sub">' + esc(c.solicitante) + ' · ' + c.tempo_estimado_horas + 'h estimadas</div></td>' +
+        '<td data-label="Prioridade"><span class="badge b-' + esc(c.prioridade) + '">' + esc(LABEL_P[c.prioridade] || c.prioridade) + '</span></td>' +
+        '<td data-label="Status"><span class="badge s-' + esc(c.status) + '">' + esc(LABEL_S[c.status] || c.status) + '</span></td>' +
+        '<td data-label="Técnico">' + (c.tecnico ? esc(c.tecnico) : '<span class="sub">—</span>') + '</td>' +
+        '<td data-label="Aberto em" class="sub nowrap">' + esc(fmtDate(c.aberto_em)) + '</td>' +
+        '<td><div class="actions">' +
+          (c.status === 'resolvido' ? '' : '<button class="btn sm primary" data-act="assumir" type="button">Assumir</button>') +
+          (c.status === 'em_atendimento' ? '<button class="btn sm" data-act="resolver" type="button">Resolver</button>' : '') +
+          '<button class="btn sm" data-act="editar" type="button">Editar</button>' +
+          '<button class="btn sm ghost" data-act="remover" type="button" aria-label="Remover chamado ' + c.id + '">Remover</button>' +
+        '</div></td></tr>';
+    });
+    $('list-area').innerHTML = html + '</tbody></table>';
+
+    var size = 10, from = (state.page - 1) * size + 1, to = from + items.length - 1;
+    $('pager').hidden = false;
+    $('pager-info').textContent = 'Mostrando ' + from + '–' + to + ' de ' + data.count;
+    $('prev').disabled = !data.previous;
+    $('next').disabled = !data.next;
+  }
+
+  /* ---------- dialogs ---------- */
+  function openDlg(d){ if (!d.open) d.showModal(); }
+  document.querySelectorAll('dialog').forEach(function(d){
+    d.addEventListener('click', function(ev){ if (ev.target === d) d.close(); });
+    d.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', function(){ d.close(); }); });
+  });
+
+  function clearErrors(){
+    $('form-error').hidden = true;
+    document.querySelectorAll('[data-err]').forEach(function(e){ e.textContent = ''; });
+    document.querySelectorAll('#form .invalid').forEach(function(e){ e.classList.remove('invalid'); });
+  }
+
+  function openForm(chamado){
+    clearErrors();
+    editingId = chamado ? chamado.id : null;
+    $('dlg-form-title').textContent = chamado ? 'Editar chamado #' + chamado.id : 'Novo chamado';
+    $('solicitante').value = chamado ? chamado.solicitante : '';
+    $('titulo').value = chamado ? chamado.titulo : '';
+    $('descricao').value = chamado ? chamado.descricao : '';
+    $('prioridade').value = chamado ? chamado.prioridade : 'media';
+    $('status').value = chamado ? chamado.status : 'aberto';
+    $('tempo_estimado_horas').value = chamado ? chamado.tempo_estimado_horas : 1;
+    openDlg($('dlg-form'));
+    $('solicitante').focus();
+  }
+
+  function showFieldErrors(data){
+    var shown = false;
+    Object.keys(data || {}).forEach(function(k){
+      var el = document.querySelector('[data-err="' + k + '"]');
+      var msgs = Array.isArray(data[k]) ? data[k].join(' ') : String(data[k]);
+      if (el){ el.textContent = msgs; var inp = $(k); if (inp) inp.classList.add('invalid'); shown = true; }
+      else { $('form-error').textContent = msgs; $('form-error').hidden = false; shown = true; }
+    });
+    if (!shown){ $('form-error').textContent = 'Não foi possível salvar. Tente novamente.'; $('form-error').hidden = false; }
+  }
+
+  $('form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    clearErrors();
+    var body = {
+      solicitante: $('solicitante').value.trim(),
+      titulo: $('titulo').value.trim(),
+      descricao: $('descricao').value.trim(),
+      prioridade: $('prioridade').value,
+      status: $('status').value,
+      tempo_estimado_horas: $('tempo_estimado_horas').value === '' ? null : Number($('tempo_estimado_horas').value)
+    };
+    var btn = $('btn-save'); btn.disabled = true; btn.textContent = 'Salvando…';
+    var req = editingId
+      ? api(API + editingId + '/', {method:'PUT', body: JSON.stringify(body)})
+      : api(API, {method:'POST', body: JSON.stringify(body)});
+    req.then(function(){
+      $('dlg-form').close();
+      toast(editingId ? 'Chamado atualizado.' : 'Chamado criado.');
+      if (!editingId){ state.page = 1; }
+      return load();
+    }).catch(function(e){
+      if (e.status === 400) showFieldErrors(e.data); else showFieldErrors(null);
+    }).then(function(){ btn.disabled = false; btn.textContent = 'Salvar'; });
+  });
+
+  /* ---------- ações da tabela ---------- */
+  function findItem(id){
+    return (lastData && lastData.results || []).filter(function(c){ return c.id === id; })[0];
+  }
+
+  $('list-area').addEventListener('click', function(ev){
+    var btn = ev.target.closest('button[data-act]'); if (!btn) return;
+    var id = Number(btn.closest('tr').dataset.id), item = findItem(id); if (!item) return;
+    var act = btn.dataset.act;
+    if (act === 'editar') openForm(item);
+    if (act === 'assumir'){
+      assumingId = id; $('tecnico').value = item.tecnico || ''; $('err-tecnico').textContent = ''; $('tecnico').classList.remove('invalid');
+      $('assumir-info').textContent = '#' + id + ' · ' + item.titulo;
+      openDlg($('dlg-assumir')); $('tecnico').focus();
+    }
+    if (act === 'resolver'){
+      api(API + id + '/', {method:'PATCH', body: JSON.stringify({status:'resolvido'})})
+        .then(function(){ toast('Chamado #' + id + ' marcado como resolvido.'); return load(); })
+        .catch(function(){ toast('Não foi possível resolver o chamado.', true); });
+    }
+    if (act === 'remover'){
+      deletingId = id; $('delete-info').textContent = 'Remover o chamado #' + id + ' “' + item.titulo + '”?';
+      openDlg($('dlg-delete'));
+    }
+  });
+
+  $('form-assumir').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var nome = $('tecnico').value.trim();
+    if (!nome){ $('err-tecnico').textContent = 'Informe o nome do técnico.'; $('tecnico').classList.add('invalid'); return; }
+    api(API + assumingId + '/assumir/', {method:'POST', body: JSON.stringify({tecnico: nome})}).then(function(){
+      $('dlg-assumir').close(); toast('Chamado #' + assumingId + ' assumido por ' + nome + '.'); return load();
+    }).catch(function(e){
+      var d = e.data || {};
+      var msg = (d.tecnico && d.tecnico.join(' ')) || d.detail || 'Não foi possível assumir o chamado.';
+      $('err-tecnico').textContent = msg; $('tecnico').classList.add('invalid');
+    });
+  });
+
+  $('btn-confirm-delete').addEventListener('click', function(){
+    api(API + deletingId + '/', {method:'DELETE'}).then(function(){
+      $('dlg-delete').close(); toast('Chamado removido.');
+      if (lastData && lastData.results.length === 1 && state.page > 1) state.page--;
+      return load();
+    }).catch(function(){ toast('Não foi possível remover o chamado.', true); });
+  });
+
+  /* ---------- filtros e paginação ---------- */
+  var timer;
+  $('f-search').addEventListener('input', function(){
+    clearTimeout(timer);
+    var v = this.value.trim();
+    timer = setTimeout(function(){ state.search = v; state.page = 1; load(); }, 300);
+  });
+  $('f-prioridade').addEventListener('change', function(){ state.prioridade = this.value; state.page = 1; load(); });
+  $('f-ordering').addEventListener('change', function(){ state.ordering = this.value; state.page = 1; load(); });
+  $('btn-clear').addEventListener('click', function(){
+    state = {page:1, search:'', status:'', prioridade:'', ordering:'-aberto_em'};
+    $('f-search').value = ''; $('f-prioridade').value = ''; $('f-ordering').value = '-aberto_em';
+    load();
+  });
+  document.querySelectorAll('.stat').forEach(function(b){
+    b.addEventListener('click', function(){ state.status = b.dataset.filter; state.page = 1; load(); });
+  });
+  $('prev').addEventListener('click', function(){ if (state.page > 1){ state.page--; load(); } });
+  $('next').addEventListener('click', function(){ state.page++; load(); });
+  $('btn-new').addEventListener('click', function(){ openForm(null); });
+
+  if (location.hostname.indexOf('vercel.app') > -1) $('banner').hidden = false;
+  load(true);
+})();
+</script>
+</body>
+</html>
