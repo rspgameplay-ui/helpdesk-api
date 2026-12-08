@@ -170,7 +170,7 @@ textarea{resize:vertical;min-height:96px}
       <h2><span id="titulo-lista">Todos os chamados</span><span class="count" id="contagem"></span></h2>
       <div class="tools">
         <div class="search"><label class="sr" for="f-search">Buscar</label>
-          <input id="f-search" type="search" placeholder="Buscar por título ou solicitante" autocomplete="off"></div>
+          <input id="f-search" type="search" placeholder="Buscar por título ou cliente" autocomplete="off"></div>
         <div><label class="sr" for="f-ordering">Ordenar</label>
           <select id="f-ordering"><option value="-aberto_em">Mais recentes primeiro</option><option value="aberto_em">Mais antigos primeiro</option><option value="status">Agrupar por situação</option></select></div>
       </div>
@@ -198,9 +198,10 @@ textarea{resize:vertical;min-height:96px}
     <div class="db">
       <div id="form-error" class="faixa" hidden></div>
       <div class="duas">
-        <div><label for="solicitante">Quem pediu</label><input id="solicitante" name="solicitante" type="text" maxlength="100" required><div class="msg" data-err="solicitante"></div></div>
+        <div><label for="cliente">Cliente</label><select id="cliente" name="cliente" required></select><div class="msg" data-err="cliente"></div></div>
         <div><label for="tempo_estimado_horas">Estimativa em horas</label><input id="tempo_estimado_horas" name="tempo_estimado_horas" type="number" min="1" max="240" value="1" required><div class="msg" data-err="tempo_estimado_horas"></div></div>
       </div>
+      <div><label for="categoria">Categoria</label><select id="categoria" name="categoria" required></select><div class="msg" data-err="categoria"></div></div>
       <div><label for="titulo">Título</label><input id="titulo" name="titulo" type="text" maxlength="100" required><div class="dica">De 5 a 100 caracteres.</div><div class="msg" data-err="titulo"></div></div>
       <div><label for="descricao">O que está acontecendo</label><textarea id="descricao" name="descricao" required></textarea><div class="dica">Pelo menos 10 caracteres.</div><div class="msg" data-err="descricao"></div></div>
       <div class="duas">
@@ -217,7 +218,7 @@ textarea{resize:vertical;min-height:96px}
     <div class="dh"><h2 id="dlg-assumir-title">Assumir chamado</h2><button class="btn texto sm" type="button" data-close aria-label="Fechar">Fechar</button></div>
     <div class="db">
       <p style="margin:0;color:var(--aco)" id="assumir-info"></p>
-      <div><label for="tecnico">Nome do técnico</label><input id="tecnico" type="text" maxlength="100" style="width:100%" required><div class="msg" id="err-tecnico"></div></div>
+      <div><label for="tecnico">Técnico</label><select id="tecnico" style="width:100%" required></select><div class="msg" id="err-tecnico"></div></div>
     </div>
     <div class="df"><button class="btn" type="button" data-close>Cancelar</button><button class="btn solid" type="submit">Assumir chamado</button></div>
   </form>
@@ -251,6 +252,28 @@ textarea{resize:vertical;min-height:96px}
     resolvido:'<svg class="g" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.3 2.3 4.2-4.6" fill="none" stroke="var(--papel)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
   var COR_S = {aberto:'var(--tinta)', em_atendimento:'var(--media)', resolvido:'var(--ok)'};
+
+  function todos(url, pagina, acc){
+    pagina = pagina || 1; acc = acc || [];
+    return api(url + '?ordering=nome&page=' + pagina).then(function(d){
+      acc = acc.concat(d.results);
+      return d.next ? todos(url, pagina + 1, acc) : acc;
+    });
+  }
+  function preencher(id, itens, rotulo, vazio){
+    var el = $(id), atual = el.value;
+    el.innerHTML = '<option value="">' + vazio + '</option>' + itens.map(function(i){
+      return '<option value="' + i.id + '">' + esc(rotulo(i)) + '</option>';
+    }).join('');
+    if (atual) el.value = atual;
+  }
+  function carregarOpcoes(){
+    return Promise.all([todos('/api/clientes/'), todos('/api/categorias/'), todos('/api/tecnicos/')]).then(function(r){
+      preencher('cliente', r[0], function(i){ return i.nome; }, 'Escolha o cliente');
+      preencher('categoria', r[1].filter(function(c){ return c.ativa; }), function(i){ return i.nome; }, 'Escolha a categoria');
+      preencher('tecnico', r[2].filter(function(t){ return t.ativo; }), function(i){ return i.nome + ' (' + i.especialidade + ')'; }, 'Escolha o técnico');
+    }).catch(function(){});
+  }
 
   function api(path, opts){
     opts = opts || {};
@@ -335,13 +358,13 @@ textarea{resize:vertical;min-height:96px}
       var h = '<div class="item" data-id="' + c.id + '" style="--cor:' + (COR[c.prioridade] || 'var(--baixa)') + '">' +
         '<button class="head" type="button" aria-expanded="' + aberto + '" aria-controls="corpo-' + c.id + '">' +
           '<span class="num">#' + c.id + '</span>' +
-          '<span><span class="tit">' + esc(c.titulo) + '</span><span class="meta"><span>Prioridade ' + esc((LP[c.prioridade] || c.prioridade).toLowerCase()) + '</span><span>Pedido por ' + esc(c.solicitante) + '</span></span></span>' +
+          '<span><span class="tit">' + esc(c.titulo) + '</span><span class="meta"><span>Prioridade ' + esc((LP[c.prioridade] || c.prioridade).toLowerCase()) + '</span><span>Pedido por ' + esc(c.cliente_nome) + ' · ' + esc(c.categoria_nome) + '</span></span></span>' +
           '<span class="right"><span class="est" style="color:' + (COR_S[c.status] || 'inherit') + '">' + (GLIFO[c.status] || '') + esc(LS[c.status] || c.status) + '</span>' +
             '<span class="tempo">' + esc(quando(c.aberto_em)) + '</span></span>' +
         '</button>';
       if (aberto){
         h += '<div class="corpo" id="corpo-' + c.id + '"><p>' + esc(c.descricao) + '</p>' +
-          '<div class="det"><span>Técnico <b>' + (c.tecnico ? esc(c.tecnico) : 'ninguém ainda') + '</b></span><span>Estimativa <b>' + c.tempo_estimado_horas + ' h</b></span><span>Aberto em <b>' + esc(dataCompleta(c.aberto_em)) + '</b></span></div>' +
+          '<div class="det"><span>Técnico <b>' + (c.tecnico ? esc(c.tecnico_nome) : 'ninguém ainda') + '</b></span><span>Estimativa <b>' + c.tempo_estimado_horas + ' h</b></span><span>Aberto em <b>' + esc(dataCompleta(c.aberto_em)) + '</b></span></div>' +
           '<div class="acoes">' +
             (c.status === 'resolvido' ? '' : '<button class="btn solid sm" data-act="assumir" type="button">' + (c.tecnico ? 'Trocar técnico' : 'Assumir chamado') + '</button>') +
             (c.status === 'em_atendimento' ? '<button class="btn sm" data-act="resolver" type="button">Marcar como resolvido</button>' : '') +
@@ -401,9 +424,9 @@ textarea{resize:vertical;min-height:96px}
     clearErrors(); editingId = c ? c.id : null;
     $('dlg-form-title').textContent = c ? 'Editar chamado #' + c.id : 'Novo chamado';
     $('btn-save').textContent = c ? 'Salvar alterações' : 'Salvar chamado';
-    $('solicitante').value = c ? c.solicitante : ''; $('titulo').value = c ? c.titulo : ''; $('descricao').value = c ? c.descricao : '';
+    $('cliente').value = c ? c.cliente : ''; $('categoria').value = c ? c.categoria : ''; $('titulo').value = c ? c.titulo : ''; $('descricao').value = c ? c.descricao : '';
     $('prioridade').value = c ? c.prioridade : 'media'; $('status').value = c ? c.status : 'aberto'; $('tempo_estimado_horas').value = c ? c.tempo_estimado_horas : 1;
-    openDlg($('dlg-form')); $('solicitante').focus();
+    openDlg($('dlg-form')); $('cliente').focus();
   }
   function showFieldErrors(data){
     var shown = false;
@@ -416,7 +439,7 @@ textarea{resize:vertical;min-height:96px}
   }
   $('form').addEventListener('submit', function(ev){
     ev.preventDefault(); clearErrors();
-    var body = {solicitante: $('solicitante').value.trim(), titulo: $('titulo').value.trim(), descricao: $('descricao').value.trim(),
+    var body = {cliente: $('cliente').value ? Number($('cliente').value) : null, categoria: $('categoria').value ? Number($('categoria').value) : null, titulo: $('titulo').value.trim(), descricao: $('descricao').value.trim(),
       prioridade: $('prioridade').value, status: $('status').value,
       tempo_estimado_horas: $('tempo_estimado_horas').value === '' ? null : Number($('tempo_estimado_horas').value)};
     var btn = $('btn-save'), txt = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando';
@@ -431,9 +454,9 @@ textarea{resize:vertical;min-height:96px}
       .then(function(){ btn.disabled = false; btn.textContent = txt; });
   });
   $('form-assumir').addEventListener('submit', function(ev){
-    ev.preventDefault(); var nome = $('tecnico').value.trim();
-    if (!nome){ $('err-tecnico').textContent = 'Digite o nome do técnico.'; $('tecnico').classList.add('invalid'); return; }
-    api(API + assumingId + '/assumir/', {method:'POST', body: JSON.stringify({tecnico: nome})})
+    ev.preventDefault(); var nome = $('tecnico').selectedOptions[0] ? $('tecnico').selectedOptions[0].textContent : '';
+    if (!$('tecnico').value){ $('err-tecnico').textContent = 'Escolha um técnico.'; $('tecnico').classList.add('invalid'); return; }
+    api(API + assumingId + '/assumir/', {method:'POST', body: JSON.stringify({tecnico: Number($('tecnico').value)})})
       .then(function(){ $('dlg-assumir').close(); toast('Chamado #' + assumingId + ' assumido por ' + nome + '.'); return load(); })
       .catch(function(e){ var d = e.data || {}; $('err-tecnico').textContent = (d.tecnico && d.tecnico.join(' ')) || d.detail || 'Não foi possível assumir o chamado.'; $('tecnico').classList.add('invalid'); });
   });
@@ -445,6 +468,7 @@ textarea{resize:vertical;min-height:96px}
   });
 
   if (location.hostname.indexOf('vercel.app') > -1) $('banner').hidden = false;
+  carregarOpcoes();
   load(true);
 })();
 </script>
