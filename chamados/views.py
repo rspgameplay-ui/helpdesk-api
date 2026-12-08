@@ -17,7 +17,7 @@ from .serializers import (
 class ProtegeExclusaoMixin:
     """Devolve 409 (e não 500) ao apagar um registro referenciado por outros."""
 
-    nome_registro = "registro"
+    nome_registro = "o registro"
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -27,8 +27,8 @@ class ProtegeExclusaoMixin:
             return Response(
                 {
                     "detail": (
-                        f"Não é possível apagar este {self.nome_registro}: "
-                        f"ele está em uso por {total} chamado(s). "
+                        f"Não é possível apagar {self.nome_registro}: "
+                        f"está em uso por {total} chamado(s). "
                         "Remova ou reatribua os chamados antes."
                     )
                 },
@@ -41,7 +41,7 @@ class CategoriaViewSet(ProtegeExclusaoMixin, viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["nome", "descricao"]
     ordering_fields = ["nome", "sla_horas"]
-    nome_registro = "categoria"
+    nome_registro = "a categoria"
 
     def get_queryset(self):
         return Categoria.objects.annotate(total_chamados=Count("chamados"))
@@ -53,7 +53,7 @@ class ClienteViewSet(ProtegeExclusaoMixin, viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["nome", "email", "empresa"]
     ordering_fields = ["nome", "cadastrado_em"]
-    nome_registro = "cliente"
+    nome_registro = "o cliente"
 
 
 class TecnicoViewSet(viewsets.ModelViewSet):
