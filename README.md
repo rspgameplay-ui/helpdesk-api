@@ -1,6 +1,6 @@
 # Help Desk (Suporte Técnico) — Grupo 38
 
-API REST em Django + Django REST Framework — Projeto Final BackEnd, Entrega 1.
+API REST em Django + Django REST Framework — Projeto Final BackEnd, Entregas 1 e 2 (agora com MySQL 8.0 em Docker e 3 novas entidades).
 
 **Integrantes**
 - Renan (líder / integrador) — `rspgameplay-ui`
@@ -12,67 +12,187 @@ API REST em Django + Django REST Framework — Projeto Final BackEnd, Entrega 1.
 ## Problema
 A equipe de TI de uma empresa atende chamados abertos pelos funcionários. A API permite abrir, consultar, atualizar e remover chamados, filtrar por prioridade e status, e registrar que um técnico assumiu o atendimento. Chamados já resolvidos não podem ser assumidos novamente.
 
-## Como instalar e rodar
+## Como rodar do zero (Entrega 2: MySQL 8.0 + Docker)
+
+Pré-requisitos: Git, Docker Desktop (Compose v2) e Python 3.12+.
+
 ```bash
+# 1. Clonar
 git clone https://github.com/rspgameplay-ui/helpdesk-api.git
 cd helpdesk-api
+
+# 2. Variáveis de ambiente (troque as senhas no .env)
+cp .env.example .env          # Windows (PowerShell): Copy-Item .env.example .env
+
+# 3. Subir o MySQL e esperar ficar "healthy"
+docker compose up -d
+docker compose ps
+
+# 4. Ambiente virtual e dependências
 python -m venv venv
 venv\Scripts\activate          # Linux/Mac: source venv/bin/activate
 pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser   # para acessar /admin/
-python manage.py runserver
-python manage.py test              # testes automatizados
-```
-API em `http://127.0.0.1:8000/api/chamados/` e admin em `http://127.0.0.1:8000/admin/`.
 
-## Model `Chamado`
-`solicitante` (texto), `titulo` (5–100), `descricao` (mín. 10), `prioridade` (baixa, media, alta, critica), `status` (aberto, em_atendimento, resolvido), `tempo_estimado_horas` (1–240), `aberto_em` (automático), `tecnico` (preenchido pela ação `assumir`).
+# 5. Criar as tabelas, (opcional) dados de exemplo e superusuário
+python manage.py migrate
+python manage.py loaddata dados_exemplo
+python manage.py createsuperuser
+
+# 6. Rodar e testar
+python manage.py runserver
+python manage.py test
+```
+
+Painel web em `http://127.0.0.1:8000/`, API em `http://127.0.0.1:8000/api/` e admin em `http://127.0.0.1:8000/admin/`.
+
+Observações:
+- Se a porta 3306 já estiver ocupada na sua máquina, use `MYSQL_PORT=3307` **e** `DB_PORT=3307` no `.env`.
+- A aplicação usa o usuário `helpdesk_user` (nunca o `root`, que só administra o container). O script `docker/init/01-permissoes-testes.sql` dá a ele permissão nos bancos `test_*`, que o Django cria ao rodar `manage.py test`. Se mudar `MYSQL_USER`, ajuste esse arquivo.
+- O `.env` está no `.gitignore`; somente o `.env.example` (sem senhas reais) vai para o repositório.
+- Django 6.0 foi fixado porque o Django 6.1 exige MySQL 8.4+, e o projeto usa `mysql:8.0` conforme o enunciado.
+- `makemigrations --check` não acusa mudanças pendentes.
+
+### Backup e restauração (mysqldump)
+```bash
+docker exec mysql-helpdesk sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" helpdesk_db' > backup.sql
+docker exec -i mysql-helpdesk sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" helpdesk_db' < backup.sql
+```
+
+## Diagrama ER
+```mermaid
+erDiagram
+    CATEGORIA ||--o{ CHAMADO : "classifica (PROTECT)"
+    CLIENTE   ||--o{ CHAMADO : "abre (PROTECT)"
+    TECNICO   |o--o{ CHAMADO : "atende (SET_NULL)"
+
+    CATEGORIA {
+        bigint id PK
+        varchar nome UK
+        varchar descricao
+        int sla_horas
+        bool ativa
+    }
+    CLIENTE {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar telefone
+        varchar empresa
+        date cadastrado_em
+    }
+    TECNICO {
+        bigint id PK
+        varchar nome
+        varchar email UK
+        varchar especialidade
+        date admissao
+        bool ativo
+    }
+    CHAMADO {
+        bigint id PK
+        bigint cliente_id FK
+        bigint categoria_id FK
+        bigint tecnico_id FK "nulo"
+        varchar titulo
+        text descricao
+        varchar prioridade
+        varchar status
+        int tempo_estimado_horas
+        datetime aberto_em
+    }
+```
+
+## Entidades e relacionamentos
+
+| Entidade | Campos | `unique` | `ordering` |
+|---|---|---|---|
+| `Chamado` (principal) | cliente (FK), categoria (FK), tecnico (FK, opcional), titulo, descricao, prioridade, status, tempo_estimado_horas, aberto_em | — | `-aberto_em` |
+| `Categoria` | nome, descricao, sla_horas, ativa | `nome` | `nome` |
+| `Cliente` | nome, email, telefone, empresa, cadastrado_em | `email` | `nome` |
+| `Tecnico` | nome, email, especialidade, admissao, ativo | `email` | `nome` |
+
+| Relacionamento | Tipo | `on_delete` | `related_name` | Motivo |
+|---|---|---|---|---|
+| `Chamado.cliente` → `Cliente` | N:1 | `PROTECT` | `chamados` | O histórico de atendimento não pode sumir; para apagar um cliente é preciso resolver seus chamados antes (a API devolve 409). |
+| `Chamado.categoria` → `Categoria` | N:1 | `PROTECT` | `chamados` | Uma categoria em uso define o SLA de chamados existentes; apagá-la deixaria chamados sem classificação. |
+| `Chamado.tecnico` → `Tecnico` | N:1 (opcional) | `SET_NULL` | `chamados` | Se um técnico sai da empresa, o chamado continua existindo e volta a ficar sem responsável. `CASCADE` apagaria o histórico. |
+
+No MySQL, cada `ForeignKey` vira uma coluna `<campo>_id` com índice e uma restrição `FOREIGN KEY` para a tabela referenciada. Alterar o model gera uma nova migration (`makemigrations`), que o `migrate` aplica com `ALTER TABLE`.
+
+A migration `0003` também converte os textos antigos `solicitante` e `tecnico` da Entrega 1 em registros de `Cliente` e `Tecnico` (sem perder dados).
 
 ## Endpoints
+
 | Verbo | Rota | Descrição | Sucesso |
 |---|---|---|---|
-| GET | `/api/chamados/` | Lista (paginada). Filtros `?prioridade=`, `?status=`, `?search=`, `?ordering=` | 200 |
-| POST | `/api/chamados/` | Cria chamado | 201 |
-| GET | `/api/chamados/{id}/` | Detalha | 200 |
-| PUT | `/api/chamados/{id}/` | Substitui | 200 |
-| PATCH | `/api/chamados/{id}/` | Altera parcialmente | 200 |
+| GET | `/api/chamados/` | Lista (paginada). Filtros `?prioridade=`, `?status=`, `?categoria=`, `?cliente=`, `?tecnico=`, `?search=`, `?ordering=` | 200 |
+| POST | `/api/chamados/` | Cria chamado (envia `cliente` e `categoria` por id) | 201 |
+| GET/PUT/PATCH | `/api/chamados/{id}/` | Detalha / substitui / altera | 200 |
 | DELETE | `/api/chamados/{id}/` | Remove | 204 |
-| POST | `/api/chamados/{id}/assumir/` | Técnico assume (`tecnico`) → `em_atendimento` | 200 |
-| GET | `/api/chamados/resumo/` | Totais por status e prioridade (rota `@api_view`) | 200 |
+| POST | `/api/chamados/{id}/assumir/` | Técnico assume (`tecnico` = id) → `em_atendimento` | 200 |
+| GET | `/api/chamados/resumo/` | Totais por status, prioridade e categoria (`annotate` com `Count` e `Sum`) | 200 |
+| GET/POST | `/api/categorias/` | Lista / cria categorias (`?search=`, `?ordering=`) | 200 / 201 |
+| GET/PUT/PATCH/DELETE | `/api/categorias/{id}/` | Detalha, altera e remove (409 se em uso) | 200 / 204 |
+| GET/POST | `/api/clientes/` | Lista / cria clientes | 200 / 201 |
+| GET/PUT/PATCH/DELETE | `/api/clientes/{id}/` | Detalha, altera e remove (409 se em uso) | 200 / 204 |
+| GET/POST | `/api/tecnicos/` | Lista / cria técnicos | 200 / 201 |
+| GET/PUT/PATCH/DELETE | `/api/tecnicos/{id}/` | Detalha, altera e remove (chamados ficam sem técnico) | 200 / 204 |
 
-Erros: `400` dados inválidos (ou `assumir` sem `tecnico`), `404` id inexistente, `405` verbo não permitido, `409` assumir chamado já resolvido.
+Erros: `400` dados inválidos ou id de cliente/categoria/técnico inexistente, `404` id inexistente, `405` verbo não permitido, `409` apagar registro em uso (`PROTECT`) ou assumir chamado já resolvido.
 
 ## Exemplos (JSON)
-**POST** `/api/chamados/` → 201
+
+**POST** `/api/categorias/` → 201
 ```json
-{"solicitante":"Ana","titulo":"Sem internet","descricao":"A rede caiu no 3o andar","prioridade":"alta","status":"aberto","tempo_estimado_horas":2}
+{"nome":"Rede","descricao":"Internet, Wi-Fi e VPN","sla_horas":4,"ativa":true}
 ```
 ```json
-{"id":1,"solicitante":"Ana","titulo":"Sem internet","descricao":"A rede caiu no 3o andar","prioridade":"alta","status":"aberto","tempo_estimado_horas":2,"aberto_em":"2026-12-01T15:15:04.929345-03:00","tecnico":""}
+{"id":1,"nome":"Rede","descricao":"Internet, Wi-Fi e VPN","sla_horas":4,"ativa":true,"total_chamados":1}
 ```
-**GET** `/api/chamados/1/` → 200 (mesmo corpo acima).
 
-**PUT** `/api/chamados/1/` → 200 (envia todos os campos, ex.: `"prioridade":"critica"`).
-
-**PATCH** `/api/chamados/1/` com `{"prioridade":"media"}` → 200, retorna o chamado atualizado.
-
-**DELETE** `/api/chamados/1/` → 204 (sem corpo).
-
-**POST** `/api/chamados/1/assumir/` com `{"tecnico":"Carlos"}` → 200
+**POST** `/api/clientes/` → 201
 ```json
-{"id":1,"...":"...","status":"em_atendimento","tecnico":"Carlos"}
+{"nome":"Ana Souza","email":"ana.souza@financeiro.com","telefone":"(11) 90000-0001","empresa":"Financeiro"}
 ```
-Se o chamado estiver resolvido → 409 `{"detail":"Chamado já resolvido não pode ser assumido."}`
-
-**Erro 400** (`titulo` "abc", `descricao` "curta"):
 ```json
-{"titulo":["O título deve ter entre 5 e 100 caracteres."],"descricao":["A descrição deve ter pelo menos 10 caracteres."]}
+{"id":1,"nome":"Ana Souza","email":"ana.souza@financeiro.com","telefone":"(11) 90000-0001","empresa":"Financeiro","cadastrado_em":"2026-11-20"}
+```
+
+**POST** `/api/tecnicos/` → 201
+```json
+{"nome":"Carlos Mendes","email":"carlos.mendes@helpdesk.com","especialidade":"Redes","admissao":"2023-02-13"}
+```
+```json
+{"id":1,"nome":"Carlos Mendes","email":"carlos.mendes@helpdesk.com","especialidade":"Redes","admissao":"2023-02-13","ativo":true}
+```
+
+**POST** `/api/chamados/` → 201 (recurso principal com as chaves estrangeiras)
+```json
+{"cliente":2,"categoria":2,"titulo":"Impressora não imprime","descricao":"A impressora do RH mostra erro de papel.","prioridade":"media","tempo_estimado_horas":1}
+```
+```json
+{"id":2,"cliente":2,"cliente_nome":"Bruno Lima","categoria":2,"categoria_nome":"Hardware","titulo":"Impressora não imprime","descricao":"A impressora do RH mostra erro de papel.","prioridade":"media","status":"aberto","tempo_estimado_horas":1,"aberto_em":"2026-12-01T09:02:00-03:00","tecnico":null,"tecnico_nome":""}
+```
+
+**POST** `/api/chamados/2/assumir/` com `{"tecnico":1}` → 200 (`"status":"em_atendimento"`, `"tecnico":1`, `"tecnico_nome":"Carlos Mendes"`). Chamado resolvido → 409 `{"detail":"Chamado já resolvido não pode ser assumido."}`
+
+**GET** `/api/chamados/?categoria=2` → 200, somente chamados da categoria 2. Com id não numérico (`?categoria=abc`) → 400.
+
+**Erro 400** (cliente inexistente):
+```json
+{"cliente":["Cliente com id 999 não existe."]}
+```
+**Erro 409** (`DELETE /api/categorias/1/` com chamados vinculados):
+```json
+{"detail":"Não é possível apagar a categoria: está em uso por 1 chamado(s). Remova ou reatribua os chamados antes."}
 ```
 **GET** `/api/chamados/resumo/` → 200
 ```json
-{"total":1,"por_status":{"em_atendimento":1},"por_prioridade":{"media":1}}
+{"total":5,"por_status":{"aberto":3,"em_atendimento":1,"resolvido":1},"por_prioridade":{"critica":1,"media":2,"baixa":1,"alta":1},"por_categoria":[{"categoria":"Rede","total":1,"horas_estimadas":2},{"categoria":"Hardware","total":2,"horas_estimadas":3}]}
 ```
+
+## Prints do DBeaver
+> Pendente: salvar em `docs/prints/` os prints das tabelas criadas (conexão `127.0.0.1:3306`, banco `helpdesk_db`) e do diagrama (botão direito no banco → *View Diagram*) e referenciá-los aqui.
 
 ## Exemplos reais de requisições
 Respostas capturadas com a API rodando (criar, filtrar, assumir, erro 400 e resumo): veja [docs/exemplos-requisicoes.md](docs/exemplos-requisicoes.md). A coleção Postman está em [docs/helpdesk.postman_collection.json](docs/helpdesk.postman_collection.json).
@@ -100,7 +220,3 @@ Coleção do Postman: [`docs/helpdesk.postman_collection.json`](docs/helpdesk.po
 | Assumir chamado resolvido | 409 | ![Assumir resolvido](docs/prints/15-assumir-resolvido-409.png) |
 | Resumo | 200 | ![Resumo](docs/prints/16-resumo-200.png) |
 | Remover | 204 | ![Remover](docs/prints/17-remover-204.png) |
-
-
-## Prévia da Entrega 2
-`Usuario`, `Tecnico`, `Setor`, `Comentario`.
