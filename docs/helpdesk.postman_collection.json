@@ -449,6 +449,180 @@
         },
         "description": ""
       }
+    },
+    {
+      "name": "Listar categorias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categorias/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categorias"
+          ]
+        },
+        "description": "Lista as categorias cadastradas."
+      }
+    },
+    {
+      "name": "Criar categoria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categorias/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categorias"
+          ]
+        },
+        "description": "Cadastra uma nova categoria.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Hardware\",\n  \"descricao\": \"Problemas relacionados a equipamentos.\",\n  \"sla_horas\": 24,\n  \"ativa\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar clientes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/clientes/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "description": "Lista os clientes cadastrados."
+      }
+    },
+    {
+      "name": "Criar cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/clientes/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "description": "Cadastra um novo cliente.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Ana Silva\",\n  \"email\": \"ana.silva@example.com\",\n  \"telefone\": \"(98) 99999-9999\",\n  \"empresa\": \"Empresa Exemplo\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar tecnicos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/tecnicos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "tecnicos"
+          ]
+        },
+        "description": "Lista os tecnicos cadastrados."
+      }
+    },
+    {
+      "name": "Criar tecnico",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/tecnicos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "tecnicos"
+          ]
+        },
+        "description": "Cadastra um novo tecnico.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Silva\",\n  \"email\": \"carlos.silva@example.com\",\n  \"especialidade\": \"Suporte\",\n  \"admissao\": \"2026-01-15\",\n  \"ativo\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar chamados filtrando categoria",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?categoria=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?categoria=1"
+          ]
+        },
+        "description": "Lista chamados vinculados a categoria de ID 1. Altere o ID conforme necessario."
+      }
     }
   ]
 }
