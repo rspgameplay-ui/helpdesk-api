@@ -192,7 +192,20 @@ Erros: `400` dados inválidos ou id de cliente/categoria/técnico inexistente, `
 ```
 
 ## Prints do DBeaver
-> Pendente: salvar em `docs/prints/` os prints das tabelas criadas (conexão `127.0.0.1:3306`, banco `helpdesk_db`) e do diagrama (botão direito no banco → *View Diagram*) e referenciá-los aqui.
+
+Conexão ao MySQL 8.0 em Docker (banco `helpdesk_db`) e estrutura das tabelas.
+
+**Tabelas do banco**
+
+![Tabelas no DBeaver](docs/prints/dbeaver-01-tabelas.png)
+
+**Dados da tabela `chamados_chamado`**
+
+![Dados do chamado](docs/prints/dbeaver-02-dados-chamado.png)
+
+**View Diagram (relacionamentos)**
+
+![Diagrama ER](docs/prints/dbeaver-03-diagrama-er.png)
 
 ## Exemplos reais de requisições
 Respostas capturadas com a API rodando (criar, filtrar, assumir, erro 400 e resumo): veja [docs/exemplos-requisicoes.md](docs/exemplos-requisicoes.md). A coleção Postman está em [docs/helpdesk.postman_collection.json](docs/helpdesk.postman_collection.json).
