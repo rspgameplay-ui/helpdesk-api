@@ -499,6 +499,56 @@
           "raw": "{\n  \"nome\": \"Hardware\",\n  \"descricao\": \"Problemas relacionados a equipamentos.\",\n  \"sla_horas\": 24,\n  \"ativa\": true\n}"
         }
       }
+    },
+    {
+      "name": "Listar clientes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/clientes/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "description": "Lista os clientes cadastrados."
+      }
+    },
+    {
+      "name": "Criar cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/clientes/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "clientes"
+          ]
+        },
+        "description": "Cadastra um novo cliente.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Ana Silva\",\n  \"email\": \"ana.silva@example.com\",\n  \"telefone\": \"(98) 99999-9999\",\n  \"empresa\": \"Empresa Exemplo\"\n}"
+        }
+      }
     }
   ]
 }
