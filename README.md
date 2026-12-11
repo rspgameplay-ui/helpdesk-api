@@ -209,6 +209,19 @@ A exclusão de cliente vinculado também retorna 409, com `"o cliente"` no lugar
 {"total":1,"por_status":{"em_atendimento":1},"por_prioridade":{"media":1},"por_categoria":[{"categoria":"Rede","total":1,"horas_estimadas":2}]}
 ```
 
+## Revisão e evidências da Entrega 2
+
+A revisão do ER, das políticas `on_delete` e dos exemplos, com **49 testes passando em MySQL 8.0** e validação HTTP dos erros **400 e 409**, está em [docs/revisao-readme-entrega2.md](docs/revisao-readme-entrega2.md). As entradas e respostas capturadas estão em [docs/evidencias-api-entrega2.json](docs/evidencias-api-entrega2.json).
+
+| Cenário da Entrega 2 | Status | Print |
+|---|---|---|
+| Filtro de categoria não numérico | 400 | [Ver print](docs/prints/18-entrega2-filtro-categoria-400.png) |
+| Exclusão de categoria em uso | 409 | [Ver print](docs/prints/19-entrega2-categoria-em-uso-409.png) |
+| Exclusão de cliente em uso | 409 | [Ver print](docs/prints/20-entrega2-cliente-em-uso-409.png) |
+| Criação de chamado com cliente inexistente | 400 | [Ver print](docs/prints/21-entrega2-cliente-inexistente-400.png) |
+
+Os dois DELETE foram testados com um chamado **já resolvido**, confirmando que `PROTECT` não depende do status.
+
 ## Prints do DBeaver
 > Pendente: salvar em `docs/prints/` os prints das tabelas criadas (conexão `127.0.0.1:3306`, banco `helpdesk_db`) e do diagrama (botão direito no banco → *View Diagram*) e referenciá-los aqui.
 
