@@ -1,0 +1,183 @@
+[
+  {
+    "model": "chamados.categoria",
+    "pk": 1,
+    "fields": {
+      "nome": "Rede",
+      "descricao": "Internet, Wi-Fi e VPN",
+      "sla_horas": 4,
+      "ativa": true
+    }
+  },
+  {
+    "model": "chamados.categoria",
+    "pk": 2,
+    "fields": {
+      "nome": "Hardware",
+      "descricao": "Computadores, monitores e impressoras",
+      "sla_horas": 24,
+      "ativa": true
+    }
+  },
+  {
+    "model": "chamados.categoria",
+    "pk": 3,
+    "fields": {
+      "nome": "Software",
+      "descricao": "Instalação e erros de programas",
+      "sla_horas": 8,
+      "ativa": true
+    }
+  },
+  {
+    "model": "chamados.categoria",
+    "pk": 4,
+    "fields": {
+      "nome": "Acesso",
+      "descricao": "Senhas e permissões",
+      "sla_horas": 2,
+      "ativa": true
+    }
+  },
+  {
+    "model": "chamados.cliente",
+    "pk": 1,
+    "fields": {
+      "nome": "Ana Souza",
+      "email": "ana.souza@financeiro.com",
+      "telefone": "(11) 90000-0001",
+      "empresa": "Financeiro",
+      "cadastrado_em": "2026-11-20"
+    }
+  },
+  {
+    "model": "chamados.cliente",
+    "pk": 2,
+    "fields": {
+      "nome": "Bruno Lima",
+      "email": "bruno.lima@rh.com",
+      "telefone": "(11) 90000-0002",
+      "empresa": "RH",
+      "cadastrado_em": "2026-11-20"
+    }
+  },
+  {
+    "model": "chamados.cliente",
+    "pk": 3,
+    "fields": {
+      "nome": "Carla Dias",
+      "email": "carla.dias@vendas.com",
+      "telefone": "(11) 90000-0003",
+      "empresa": "Vendas",
+      "cadastrado_em": "2026-11-20"
+    }
+  },
+  {
+    "model": "chamados.cliente",
+    "pk": 4,
+    "fields": {
+      "nome": "Diego Rocha",
+      "email": "diego.rocha@comercial.com",
+      "telefone": "(11) 90000-0004",
+      "empresa": "Comercial",
+      "cadastrado_em": "2026-11-20"
+    }
+  },
+  {
+    "model": "chamados.tecnico",
+    "pk": 1,
+    "fields": {
+      "nome": "Carlos Mendes",
+      "email": "carlos.mendes@helpdesk.com",
+      "especialidade": "Redes",
+      "admissao": "2023-02-13",
+      "ativo": true
+    }
+  },
+  {
+    "model": "chamados.tecnico",
+    "pk": 2,
+    "fields": {
+      "nome": "Marina Alves",
+      "email": "marina.alves@helpdesk.com",
+      "especialidade": "Suporte N1",
+      "admissao": "2024-06-03",
+      "ativo": true
+    }
+  },
+  {
+    "model": "chamados.chamado",
+    "pk": 1,
+    "fields": {
+      "cliente": 1,
+      "categoria": 1,
+      "titulo": "Sem internet no 3º andar",
+      "descricao": "A rede caiu e ninguém do setor financeiro consegue acessar o sistema.",
+      "prioridade": "critica",
+      "status": "aberto",
+      "tempo_estimado_horas": 2,
+      "tecnico": null,
+      "aberto_em": "2026-12-01T09:01:00-03:00"
+    }
+  },
+  {
+    "model": "chamados.chamado",
+    "pk": 2,
+    "fields": {
+      "cliente": 2,
+      "categoria": 2,
+      "titulo": "Impressora não imprime",
+      "descricao": "A impressora do RH mostra erro de papel mesmo com a bandeja cheia.",
+      "prioridade": "media",
+      "status": "em_atendimento",
+      "tempo_estimado_horas": 1,
+      "tecnico": 1,
+      "aberto_em": "2026-12-01T09:02:00-03:00"
+    }
+  },
+  {
+    "model": "chamados.chamado",
+    "pk": 3,
+    "fields": {
+      "cliente": 3,
+      "categoria": 3,
+      "titulo": "Instalar editor de planilhas",
+      "descricao": "Preciso do editor de planilhas instalado no notebook novo da equipe.",
+      "prioridade": "baixa",
+      "status": "aberto",
+      "tempo_estimado_horas": 1,
+      "tecnico": null,
+      "aberto_em": "2026-12-01T09:03:00-03:00"
+    }
+  },
+  {
+    "model": "chamados.chamado",
+    "pk": 4,
+    "fields": {
+      "cliente": 4,
+      "categoria": 4,
+      "titulo": "Acesso ao servidor de arquivos",
+      "descricao": "Sem permissão na pasta compartilhada do departamento comercial.",
+      "prioridade": "alta",
+      "status": "resolvido",
+      "tempo_estimado_horas": 3,
+      "tecnico": 2,
+      "aberto_em": "2026-12-01T09:04:00-03:00"
+    }
+  },
+  {
+    "model": "chamados.chamado",
+    "pk": 5,
+    "fields": {
+      "cliente": 2,
+      "categoria": 2,
+      "titulo": "Monitor piscando",
+      "descricao": "O monitor da recepção pisca a cada poucos segundos e atrapalha o atendimento.",
+      "prioridade": "media",
+      "status": "aberto",
+      "tempo_estimado_horas": 2,
+      "tecnico": null,
+      "aberto_em": "2026-12-01T09:05:00-03:00"
+    }
+  }
+]
