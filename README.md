@@ -38,9 +38,13 @@ python manage.py migrate
 python manage.py loaddata dados_exemplo
 python manage.py createsuperuser
 
-# 6. Rodar e testar
-python manage.py runserver
+# 6. Verificar antes de iniciar o servidor
+python manage.py check
+python manage.py makemigrations --check --dry-run
 python manage.py test
+
+# 7. Iniciar o servidor (fica executando neste terminal)
+python manage.py runserver
 ```
 
 Painel web em `http://127.0.0.1:8000/`, API em `http://127.0.0.1:8000/api/` e admin em `http://127.0.0.1:8000/admin/`.
@@ -146,13 +150,17 @@ Erros: `400` dados inválidos ou id de cliente/categoria/técnico inexistente, `
 
 ## Exemplos (JSON)
 
+Respostas abaixo são ilustrativas: ids, datas e contagens dependem do banco. Crie primeiro categoria, cliente e técnico e use os ids devolvidos nas próximas requisições. Os exemplos usam id `1` para cada entidade; não dependem da fixture `dados_exemplo`.
+
 **POST** `/api/categorias/` → 201
 ```json
 {"nome":"Rede","descricao":"Internet, Wi-Fi e VPN","sla_horas":4,"ativa":true}
 ```
 ```json
-{"id":1,"nome":"Rede","descricao":"Internet, Wi-Fi e VPN","sla_horas":4,"ativa":true,"total_chamados":1}
+{"id":1,"nome":"Rede","descricao":"Internet, Wi-Fi e VPN","sla_horas":4,"ativa":true}
 ```
+
+`total_chamados` é somente leitura e aparece no GET de categorias (lista ou detalhe), não na resposta de criação. Para uma categoria recém-criada e sem chamados, o GET retorna `"total_chamados":0`.
 
 **POST** `/api/clientes/` → 201
 ```json
@@ -172,27 +180,33 @@ Erros: `400` dados inválidos ou id de cliente/categoria/técnico inexistente, `
 
 **POST** `/api/chamados/` → 201 (recurso principal com as chaves estrangeiras)
 ```json
-{"cliente":2,"categoria":2,"titulo":"Impressora não imprime","descricao":"A impressora do RH mostra erro de papel.","prioridade":"media","tempo_estimado_horas":1}
+{"cliente":1,"categoria":1,"titulo":"Sem acesso à rede","descricao":"O setor financeiro está sem conexão com a rede.","prioridade":"media","tempo_estimado_horas":2}
 ```
 ```json
-{"id":2,"cliente":2,"cliente_nome":"Bruno Lima","categoria":2,"categoria_nome":"Hardware","titulo":"Impressora não imprime","descricao":"A impressora do RH mostra erro de papel.","prioridade":"media","status":"aberto","tempo_estimado_horas":1,"aberto_em":"2026-12-01T09:02:00-03:00","tecnico":null,"tecnico_nome":""}
+{"id":1,"cliente":1,"cliente_nome":"Ana Souza","categoria":1,"categoria_nome":"Rede","titulo":"Sem acesso à rede","descricao":"O setor financeiro está sem conexão com a rede.","prioridade":"media","status":"aberto","tempo_estimado_horas":2,"aberto_em":"2026-12-01T09:02:00-03:00","tecnico":null,"tecnico_nome":""}
 ```
 
-**POST** `/api/chamados/2/assumir/` com `{"tecnico":1}` → 200 (`"status":"em_atendimento"`, `"tecnico":1`, `"tecnico_nome":"Carlos Mendes"`). Chamado resolvido → 409 `{"detail":"Chamado já resolvido não pode ser assumido."}`
+`tecnico` é somente leitura no CRUD de chamados: atribua um técnico ativo pela ação **POST** `/api/chamados/1/assumir/` com `{"tecnico":1}` → 200 (`"status":"em_atendimento"`, `"tecnico":1`, `"tecnico_nome":"Carlos Mendes"`). Sem `tecnico` → 400. Com técnico válido e chamado resolvido → 409 `{"detail":"Chamado já resolvido não pode ser assumido."}`
 
-**GET** `/api/chamados/?categoria=2` → 200, somente chamados da categoria 2. Com id não numérico (`?categoria=abc`) → 400.
-
-**Erro 400** (cliente inexistente):
+**GET** `/api/chamados/?categoria=1` → 200, somente chamados da categoria 1 (resposta paginada em `results`). Categoria numérica sem chamados → 200 com lista vazia. Com id não numérico (`?categoria=abc`) → 400:
 ```json
-{"cliente":["Cliente com id 999 não existe."]}
+{"categoria":["Informe o id (número) do registro."]}
 ```
+
+**Erro 400** — envie o mesmo JSON de criação de chamado, trocando `cliente` por um id inexistente (neste exemplo, `999999`):
+```json
+{"cliente":["Cliente com id 999999 não existe."]}
+```
+O chamado não é criado. Um id inexistente no corpo retorna 400; já consultar `/api/clientes/999999/` retorna 404.
 **Erro 409** (`DELETE /api/categorias/1/` com chamados vinculados):
 ```json
 {"detail":"Não é possível apagar a categoria: está em uso por 1 chamado(s). Remova ou reatribua os chamados antes."}
 ```
-**GET** `/api/chamados/resumo/` → 200
+A exclusão de cliente vinculado também retorna 409, com `"o cliente"` no lugar de `"a categoria"`. Resolver o chamado não remove esses vínculos.
+
+**GET** `/api/chamados/resumo/` → 200. Exemplo de um banco contendo apenas o chamado acima, depois de ser assumido:
 ```json
-{"total":5,"por_status":{"aberto":3,"em_atendimento":1,"resolvido":1},"por_prioridade":{"critica":1,"media":2,"baixa":1,"alta":1},"por_categoria":[{"categoria":"Rede","total":1,"horas_estimadas":2},{"categoria":"Hardware","total":2,"horas_estimadas":3}]}
+{"total":1,"por_status":{"em_atendimento":1},"por_prioridade":{"media":1},"por_categoria":[{"categoria":"Rede","total":1,"horas_estimadas":2}]}
 ```
 
 ## Prints do DBeaver
