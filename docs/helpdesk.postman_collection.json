@@ -549,6 +549,80 @@
           "raw": "{\n  \"nome\": \"Ana Silva\",\n  \"email\": \"ana.silva@example.com\",\n  \"telefone\": \"(98) 99999-9999\",\n  \"empresa\": \"Empresa Exemplo\"\n}"
         }
       }
+    },
+    {
+      "name": "Listar tecnicos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/tecnicos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "tecnicos"
+          ]
+        },
+        "description": "Lista os tecnicos cadastrados."
+      }
+    },
+    {
+      "name": "Criar tecnico",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/tecnicos/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "tecnicos"
+          ]
+        },
+        "description": "Cadastra um novo tecnico.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Carlos Silva\",\n  \"email\": \"carlos.silva@example.com\",\n  \"especialidade\": \"Suporte\",\n  \"admissao\": \"2026-01-15\",\n  \"ativo\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar chamados filtrando categoria",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/chamados/?categoria=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "chamados",
+            "?categoria=1"
+          ]
+        },
+        "description": "Lista chamados vinculados a categoria de ID 1. Altere o ID conforme necessario."
+      }
     }
   ]
 }
