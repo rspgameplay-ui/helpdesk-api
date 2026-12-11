@@ -449,6 +449,56 @@
         },
         "description": ""
       }
+    },
+    {
+      "name": "Listar categorias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categorias/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categorias"
+          ]
+        },
+        "description": "Lista as categorias cadastradas."
+      }
+    },
+    {
+      "name": "Criar categoria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/categorias/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "categorias"
+          ]
+        },
+        "description": "Cadastra uma nova categoria.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Hardware\",\n  \"descricao\": \"Problemas relacionados a equipamentos.\",\n  \"sla_horas\": 24,\n  \"ativa\": true\n}"
+        }
+      }
     }
   ]
 }
