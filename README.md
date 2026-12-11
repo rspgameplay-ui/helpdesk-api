@@ -113,13 +113,17 @@ erDiagram
 
 | Relacionamento | Tipo | `on_delete` | `related_name` | Motivo |
 |---|---|---|---|---|
-| `Chamado.cliente` → `Cliente` | N:1 | `PROTECT` | `chamados` | O histórico de atendimento não pode sumir; para apagar um cliente é preciso resolver seus chamados antes (a API devolve 409). |
+| `Chamado.cliente` → `Cliente` | N:1 | `PROTECT` | `chamados` | A API devolve 409 enquanto houver qualquer chamado vinculado, inclusive resolvido. Para apagar o cliente, remova ou reatribua todos os seus chamados antes. |
 | `Chamado.categoria` → `Categoria` | N:1 | `PROTECT` | `chamados` | Uma categoria em uso define o SLA de chamados existentes; apagá-la deixaria chamados sem classificação. |
-| `Chamado.tecnico` → `Tecnico` | N:1 (opcional) | `SET_NULL` | `chamados` | Se um técnico sai da empresa, o chamado continua existindo e volta a ficar sem responsável. `CASCADE` apagaria o histórico. |
+| `Chamado.tecnico` → `Tecnico` | N:1 (opcional) | `SET_NULL` | `chamados` | Apagar o técnico preserva o chamado e define `tecnico` como `null`, sem alterar o status do chamado. `CASCADE` apagaria o histórico. |
 
-No MySQL, cada `ForeignKey` vira uma coluna `<campo>_id` com índice e uma restrição `FOREIGN KEY` para a tabela referenciada. Alterar o model gera uma nova migration (`makemigrations`), que o `migrate` aplica com `ALTER TABLE`.
+Cada chamado pertence a exatamente um cliente e uma categoria; ambos podem ter zero ou vários chamados. O técnico é opcional: cada chamado tem zero ou um técnico, e cada técnico pode atender vários chamados.
 
-A migration `0003` também converte os textos antigos `solicitante` e `tecnico` da Entrega 1 em registros de `Cliente` e `Tecnico` (sem perder dados).
+No MySQL, as tabelas são `chamados_categoria`, `chamados_cliente`, `chamados_tecnico` e `chamados_chamado`. Cada `ForeignKey` vira uma coluna `<campo>_id` com índice e uma restrição `FOREIGN KEY` para a tabela referenciada. As políticas `PROTECT` e `SET_NULL` descritas acima são executadas pelo ORM do Django; não equivalem a configurar `ON DELETE` no MySQL. Exclusões feitas diretamente por SQL não passam pelo tratamento HTTP 409 da API.
+
+Depois de alterar um model, execute `python manage.py makemigrations` para gerar a migration e `python manage.py migrate` para aplicar as alterações ao banco.
+
+A migration `0003` converte os textos antigos `solicitante` e `tecnico` da Entrega 1 em registros de `Cliente` e `Tecnico`, e vincula os chamados existentes à categoria `Geral`. Antes de migrar um banco com dados, faça backup: a reversão dessa migration não reconstrói os textos antigos.
 
 ## Endpoints
 
