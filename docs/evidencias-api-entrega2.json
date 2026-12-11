@@ -1,0 +1,87 @@
+{
+  "capturado_em": "2026-12-11T18:33:18.222387+00:00",
+  "base_url": "http://127.0.0.1:8002",
+  "banco": "MySQL 8.0.46 em Docker",
+  "ids": {
+    "categoria": 1,
+    "cliente": 1,
+    "tecnico": 1,
+    "chamado": 1
+  },
+  "invariantes_verificadas": [
+    "Chamado resolvido continua vinculado ao cliente e a categoria apos DELETE 409.",
+    "Chamado resolvido permanece sem tecnico e com status resolvido apos assumir retornar 409.",
+    "Categoria e cliente continuam consultaveis apos DELETE 409."
+  ],
+  "requisicoes": [
+    {
+      "metodo": "POST",
+      "rota": "/api/chamados/",
+      "entrada": {
+        "cliente": 999999,
+        "categoria": 1,
+        "titulo": "Falha na rede local",
+        "descricao": "Sem acesso a rede no setor financeiro.",
+        "prioridade": "media",
+        "tempo_estimado_horas": 2
+      },
+      "status": 400,
+      "resposta": {
+        "cliente": [
+          "Cliente com id 999999 não existe."
+        ]
+      }
+    },
+    {
+      "metodo": "GET",
+      "rota": "/api/chamados/?categoria=abc",
+      "entrada": null,
+      "status": 400,
+      "resposta": {
+        "categoria": [
+          "Informe o id (número) do registro."
+        ]
+      }
+    },
+    {
+      "metodo": "POST",
+      "rota": "/api/chamados/1/assumir/",
+      "entrada": {},
+      "status": 400,
+      "resposta": {
+        "tecnico": [
+          "Este campo é obrigatório."
+        ]
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "rota": "/api/categorias/1/",
+      "entrada": null,
+      "status": 409,
+      "resposta": {
+        "detail": "Não é possível apagar a categoria: está em uso por 1 chamado(s). Remova ou reatribua os chamados antes."
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "rota": "/api/clientes/1/",
+      "entrada": null,
+      "status": 409,
+      "resposta": {
+        "detail": "Não é possível apagar o cliente: está em uso por 1 chamado(s). Remova ou reatribua os chamados antes."
+      }
+    },
+    {
+      "metodo": "POST",
+      "rota": "/api/chamados/1/assumir/",
+      "entrada": {
+        "tecnico": 1
+      },
+      "status": 409,
+      "resposta": {
+        "detail": "Chamado já resolvido não pode ser assumido."
+      }
+    }
+  ]
+}
