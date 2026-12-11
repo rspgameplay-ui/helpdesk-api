@@ -1,25 +1,65 @@
 from rest_framework import serializers
 
-from .models import Chamado
+from .models import Categoria, Chamado, Cliente, Tecnico
 
 
-class AssumirChamadoSerializer(serializers.Serializer):
-    tecnico = serializers.CharField(
-        max_length=100,
+MSG_FK_INEXISTENTE = "{rotulo} com id {{pk_value}} não existe."
+
+
+def campo_fk(modelo, rotulo, queryset=None, **kwargs):
+    """PrimaryKeyRelatedField com mensagens claras em português."""
+    return serializers.PrimaryKeyRelatedField(
+        queryset=queryset if queryset is not None else modelo.objects.all(),
         error_messages={
             "required": "Este campo é obrigatório.",
-            "blank": "Este campo é obrigatório.",
             "null": "Este campo é obrigatório.",
+            "does_not_exist": MSG_FK_INEXISTENTE.format(rotulo=rotulo),
+            "incorrect_type": "Informe o id (número) do registro.",
         },
+        **kwargs,
     )
 
 
+class CategoriaSerializer(serializers.ModelSerializer):
+    total_chamados = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = Categoria
+        fields = ["id", "nome", "descricao", "sla_horas", "ativa", "total_chamados"]
+        read_only_fields = ["id", "total_chamados"]
+
+
+class ClienteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Cliente
+        fields = ["id", "nome", "email", "telefone", "empresa", "cadastrado_em"]
+        read_only_fields = ["id", "cadastrado_em"]
+
+
+class TecnicoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Tecnico
+        fields = ["id", "nome", "email", "especialidade", "admissao", "ativo"]
+        read_only_fields = ["id"]
+
+
+class AssumirChamadoSerializer(serializers.Serializer):
+    tecnico = campo_fk(Tecnico, "Técnico", queryset=Tecnico.objects.filter(ativo=True))
+
+
 class ChamadoSerializer(serializers.ModelSerializer):
+    cliente = campo_fk(Cliente, "Cliente")
+    categoria = campo_fk(Categoria, "Categoria")
+    cliente_nome = serializers.CharField(source="cliente.nome", read_only=True)
+    categoria_nome = serializers.CharField(source="categoria.nome", read_only=True)
+    tecnico_nome = serializers.CharField(source="tecnico.nome", read_only=True, default="")
+
     class Meta:
         model = Chamado
         fields = [
-            "id", "solicitante", "titulo", "descricao",
-            "prioridade", "status", "tempo_estimado_horas", "aberto_em", "tecnico",
+            "id", "cliente", "cliente_nome", "categoria", "categoria_nome",
+            "titulo", "descricao", "prioridade", "status", "tempo_estimado_horas",
+            "aberto_em", "tecnico", "tecnico_nome",
         ]
         read_only_fields = ["id", "aberto_em", "tecnico"]
 
